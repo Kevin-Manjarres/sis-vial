@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIS-VIAL | Sistema Web de Gestión y Auditoría Vial</title>
+    <!-- Fuente Inter desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        wireBg: '#F5F6F8',
+                        wireSurface: '#FFFFFF',
+                        wireBorder: '#D1D5DB',
+                        wireText: '#1F2937',
+                        wireMuted: '#6B7280',
+                        wireAccent: '#2563EB',
+                        wireAccentHover: '#1D4ED8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F5F6F8;
+            color: #1F2937;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .typo-h1 {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: #1F2937;
+        }
+        .typo-h2 {
+            font-size: 18px;
+            font-weight: 500;
+            line-height: 1.3;
+            color: #1F2937;
+        }
+        .typo-body {
+            font-size: 14px;
+            font-weight: 400;
+        }
+        .typo-label {
+            font-size: 12px;
+            font-weight: 400;
+        }
+        .wf-card {
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+        }
+        .wf-input {
+            height: 38px;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            padding: 0 12px;
+            font-size: 14px;
+            color: #1F2937;
+            background-color: #FFFFFF;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .wf-input:focus {
+            border-color: #2563EB;
+        }
+        .wf-btn-primary {
+            min-width: 140px;
+            height: 40px;
+            background-color: #2563EB;
+            color: #FFFFFF;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+            border: 1px solid #2563EB;
+        }
+        .wf-btn-primary:hover {
+            background-color: #1D4ED8;
+            border-color: #1D4ED8;
+        }
+        .wf-btn-secondary {
+            height: 38px;
+            background-color: #FFFFFF;
+            color: #1F2937;
+            border: 1px solid #D1D5DB;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 400;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+        .wf-btn-secondary:hover {
+            background-color: #F5F6F8;
+            border-color: #9CA3AF;
+        }
+        .wf-table-row {
+            height: 44px;
+            border-bottom: 1px solid #D1D5DB;
+        }
+        .wf-table-row:last-child {
+            border-bottom: none;
+        }
+        .wf-camera-box {
+            background-color: #F9FAFB;
+            background-image: linear-gradient(to right, #E5E7EB 1px, transparent 1px),
+                              linear-gradient(to bottom, #E5E7EB 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px dashed #9CA3AF;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: INICIO DE SESIÓN (LOGIN)                                  -->
+    <!-- ===================================================================== -->
+    <section id="screen-1" class="min-h-screen flex items-center justify-center p-4 bg-wireBg">
+        <div class="wf-card w-full max-w-[400px] p-8">
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-12 h-12 rounded-[6px] border border-wireBorder bg-wireBg flex items-center justify-center mb-3 text-wireAccent">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </div>
+                <h1 class="typo-h1 tracking-tight">SIS-VIAL</h1>
+                <p class="typo-label text-wireMuted mt-1">Control y Auditoría de Tránsito</p>
+            </div>
+
+            <form id="login-form" class="space-y-4" onsubmit="handleLogin(event)">
+                <div>
+                    <label for="login-user" class="block typo-label text-wireText mb-1.5">Usuario operativo</label>
+                    <input id="login-user" type="text" class="wf-input w-full" value="auditor.turno1" required>
+                </div>
+                <div>
+                    <label for="login-pass" class="block typo-label text-wireText mb-1.5">Contraseña</label>
+                    <input id="login-pass" type="password" class="wf-input w-full" value="••••••••" required>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="wf-btn-primary w-full">
+                        Ingresar
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-wireBorder text-center">
+                <button type="button" onclick="toggleForgotModal(true)" class="typo-label text-wireAccent hover:underline cursor-pointer">
+                    ¿Olvidaste tu contraseña?
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ESTRUCTURA INTERNA FIJA (PANTALLAS 2, 3, 4, 5 Y 6)                    -->
+    <!-- ===================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col">
+        
+        <!-- Barra Superior Fija (64px alto) -->
+        <header class="h-[64px] bg-wireSurface border-b border-wireBorder px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleMobileSidebar()" class="lg:hidden p-2 border border-wireBorder rounded-[6px] text-wireText">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="w-8 h-8 rounded-[6px] border border-wireAccent bg-blue-50 flex items-center justify-center text-wireAccent font-semibold text-xs">
+                    SV
+                </div>
+                <div>
+                    <span class="font-semibold text-[16px] text-wireText tracking-tight">SIS-VIAL</span>
+                    <span class="hidden sm:inline-block typo-label text-wireMuted ml-2 pl-2 border-l border-wireBorder">Corredor Vial Autovía Neiva - Girardot - CCO</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4">
+                <button type="button" onclick="showToast('2 alertas activas: Carril 03 Flandes Norte (LPR) y discrepancia en paso #TX-8941.')" class="relative p-2 rounded-[6px] border border-wireBorder hover:bg-wireBg text-wireText cursor-pointer" title="Notificaciones del sistema">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-wireAccent text-white text-[10px] flex items-center justify-center font-medium">2</span>
+                </button>
+
+                <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-[6px] border border-wireBorder bg-wireBg">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="text-wireMuted">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span class="typo-label text-wireText font-medium">Auditor Turno 1</span>
+                </div>
+
+                <button type="button" onclick="navigateTo(1)" class="wf-btn-secondary !h-[36px] text-wireText">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Salir</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Cuerpo Principal: Menú Lateral Fijo (240px) + Área de Trabajo -->
+        <div class="flex flex-1 relative">
+            
+            <!-- Menú Lateral Izquierdo -->
+            <aside id="sidebar" class="w-[240px] shrink-0 bg-wireSurface border-r border-wireBorder p-4 hidden lg:flex flex-col justify-between">
+                <nav class="space-y-1.5" aria-label="Navegación principal">
+                    <div class="typo-label text-wireMuted uppercase tracking-wider px-3 pb-2">Módulos Operativos</div>
+                    
+                    <button type="button" id="nav-2" onclick="navigateTo(2)" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left typo-body border border-transparent cursor-pointer">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>Panel Principal</span>
+                    </button>
+
+                    <button type="button" id="nav-3" onclick="navigateTo(3)" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left typo-body border border-transparent cursor-pointer">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="1" y="3" width="15" height="13"></rect>
+                            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                            <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                        </svg>
+                        <span>Auditoría de Tránsito</span>
+                    </button>
+
+                    <button type="button" id="nav-lanes" onclick="navigateTo(2); showToast('Mostrando monitoreo de carriles en tiempo real en el Panel Principal.')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left typo-body text-wireText hover:bg-wireBg border border-transparent cursor-pointer">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <line x1="6" y1="3" x2="6" y2="21"></line>
+                            <line x1="18" y1="3" x2="18" y2="21"></line>
+                            <line x1="12" y1="5" x2="12" y2="9"></line>
+                            <line x1="12" y1="15" x2="12" y2="19"></line>
+                        </svg>
+                        <span>Estado de Carriles</span>
+                    </button>
+
+                    <button type="button" id="nav-5" onclick="navigateTo(5)" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left typo-body border border-transparent cursor-pointer">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                        </svg>
+                        <span>Reportes</span>
+                    </button>
+
+                    <div class="pt-3 mt-3 border-t border-wireBorder">
+                        <div class="typo-label text-wireMuted uppercase tracking-wider px-3 pb-2">Proyecto Académico</div>
+                        <button type="button" id="nav-6" onclick="navigateTo(6)" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-left typo-body border border-transparent cursor-pointer">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                            </svg>
+                            <span>Video Demostración</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- Bloque informativo inferior -->
+                <div class="p-3 rounded-[6px] border border-wireBorder bg-wireBg">
+                    <div class="typo-label font-medium text-wireText">Turno Activo: 06:00 - 14:00</div>
+                    <div class="typo-label text-wireMuted mt-1">Estaciones: Patá / Flandes</div>
+                    <div class="typo-label text-wireMuted mt-0.5">Sincronización: En línea</div>
+                </div>
+            </aside>
+
+            <!-- Área Central de Trabajo -->
+            <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1360px] w-full mx-auto pb-20">
+
+                <!-- ========================================================= -->
+                <!-- PANTALLA 2: PANEL PRINCIPAL / DASHBOARD                   -->
+                <!-- ========================================================= -->
+                <section id="screen-2" class="hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h1 class="typo-h1">Panel Principal - Resumen Operativo</h1>
+                            <p class="typo-label text-wireMuted mt-1">Consolidado de telemetría y recaudo por estación de peaje</p>
+                        </div>
+                        <div class="typo-label text-wireMuted border border-wireBorder bg-wireSurface px-3 py-1.5 rounded-[6px]">
+                            Fecha operativa: 29/11/2026
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+                        <div class="wf-card p-5 lg:col-span-3">
+                            <div class="typo-label text-wireMuted">Total de Pasos (Turno)</div>
+                            <div class="text-[24px] font-semibold text-wireText mt-2">1,428 <span class="typo-label font-normal text-wireMuted">vehículos</span></div>
+                            <div class="typo-label text-wireMuted mt-2 pt-2 border-t border-wireBorder">Patá: 812 | Flandes: 616</div>
+                        </div>
+
+                        <div class="wf-card p-5 lg:col-span-3">
+                            <div class="typo-label text-wireMuted">Discrepancias Detectadas</div>
+                            <div class="text-[24px] font-semibold text-wireAccent mt-2" id="kpi-discrepancies">3 <span class="typo-label font-normal text-wireMuted">registros</span></div>
+                            <div class="typo-label text-wireMuted mt-2 pt-2 border-t border-wireBorder">Pendientes de revisión manual</div>
+                        </div>
+
+                        <div class="wf-card p-5 lg:col-span-3">
+                            <div class="typo-label text-wireMuted">Carriles en Línea</div>
+                            <div class="text-[24px] font-semibold text-wireText mt-2">6 / 6 <span class="typo-label font-normal text-wireMuted">activos</span></div>
+                            <div class="typo-label text-wireMuted mt-2 pt-2 border-t border-wireBorder">Sensores inductivos operativos</div>
+                        </div>
+
+                        <div class="wf-card p-5 lg:col-span-3">
+                            <div class="typo-label text-wireMuted">Alertas Activas</div>
+                            <div class="text-[24px] font-semibold text-wireText mt-2">2 <span class="typo-label font-normal text-wireMuted">pendientes</span></div>
+                            <div class="typo-label text-wireMuted mt-2 pt-2 border-t border-wireBorder">1 LPR / 1 Eje no clasificado</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="wf-card lg:col-span-7 overflow-hidden">
+                            <div class="px-5 py-4 border-b border-wireBorder flex items-center justify-between">
+                                <h2 class="typo-h2">Estado de Carriles en Tiempo Real</h2>
+                                <span class="typo-label text-wireMuted">Actualización cada 30s</span>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="border-b border-wireBorder bg-wireBg typo-label text-wireMuted">
+                                            <th class="py-2.5 px-5 font-medium">Carril / Estación</th>
+                                            <th class="py-2.5 px-4 font-medium">Operador</th>
+                                            <th class="py-2.5 px-4 font-medium">Estado Técnico</th>
+                                            <th class="py-2.5 px-5 font-medium text-right">Tráfico/h</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="typo-body">
+                                        <tr class="wf-table-row">
+                                            <td class="px-5 font-medium">Carril 01 Patá Norte</td>
+                                            <td class="px-4 text-wireMuted">C. Mendoza</td>
+                                            <td class="px-4">
+                                                <span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireBorder bg-wireBg typo-label text-wireText">En línea</span>
+                                            </td>
+                                            <td class="px-5 text-right">142</td>
+                                        </tr>
+                                        <tr class="wf-table-row">
+                                            <td class="px-5 font-medium">Carril 02 Patá Sur</td>
+                                            <td class="px-4 text-wireMuted">L. Herrera</td>
+                                            <td class="px-4">
+                                                <span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireBorder bg-wireBg typo-label text-wireText">En línea</span>
+                                            </td>
+                                            <td class="px-5 text-right">128</td>
+                                        </tr>
+                                        <tr class="wf-table-row">
+                                            <td class="px-5 font-medium">Carril 03 Flandes Norte</td>
+                                            <td class="px-4 text-wireMuted">M. Gómez</td>
+                                            <td class="px-4">
+                                                <span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireAccent bg-blue-50 typo-label text-wireAccent font-medium">Alerta LPR</span>
+                                            </td>
+                                            <td class="px-5 text-right">115</td>
+                                        </tr>
+                                        <tr class="wf-table-row">
+                                            <td class="px-5 font-medium">Carril 04 Flandes Sur</td>
+                                            <td class="px-4 text-wireMuted">J. Pineda</td>
+                                            <td class="px-4">
+                                                <span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireBorder bg-wireBg typo-label text-wireText">En línea</span>
+                                            </td>
+                                            <td class="px-5 text-right">134</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="wf-card lg:col-span-5 p-5 flex flex-col justify-between">
+                            <div>
+                                <h2 class="typo-h2 pb-3 border-b border-wireBorder">Últimas Novedades Operativas</h2>
+                                <ul class="divide-y divide-wireBorder mt-2">
+                                    <li class="py-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="typo-label font-medium text-wireAccent">Discrepancia de Ejes (#TX-8941)</span>
+                                            <span class="typo-label text-wireMuted">Hace 4 min</span>
+                                        </div>
+                                        <p class="typo-label text-wireMuted mt-1">Sensor detectó Cat VI, cobro en caseta registrado como Cat V en Patá Norte.</p>
+                                    </li>
+                                    <li class="py-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="typo-label font-medium text-wireText">Baja lectura OCR de placa</span>
+                                            <span class="typo-label text-wireMuted">Hace 12 min</span>
+                                        </div>
+                                        <p class="typo-label text-wireMuted mt-1">Cámara LPR en Carril 03 Flandes Norte requiere validación visual del paso.</p>
+                                    </li>
+                                    <li class="py-3">
+                                        <div class="flex items-center justify-between">
+                                            <span class="typo-label font-medium text-wireText">Paso exento validado</span>
+                                            <span class="typo-label text-wireMuted">Hace 27 min</span>
+                                        </div>
+                                        <p class="typo-label text-wireMuted mt-1">Ambulancia institucional registrada correctamente en Carril 01 Patá Norte.</p>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="pt-4 mt-4 border-t border-wireBorder">
+                                <button type="button" onclick="navigateTo(3)" class="wf-btn-primary w-full">
+                                    <span>Ir a Auditoría de Tránsito</span>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                        <polyline points="12 5 19 12 12 19"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- PANTALLA 3: MÓDULO DE AUDITORÍA DE TRÁNSITO               -->
+                <!-- ========================================================= -->
+                <section id="screen-3" class="hidden space-y-6">
+                    <div>
+                        <h1 class="typo-h1">Auditoría de Tránsito Vehicular</h1>
+                        <p class="typo-label text-wireMuted mt-1">Consulta, filtrado y verificación de discrepancias entre sensores de carril y recaudo</p>
+                    </div>
+
+                    <div class="wf-card p-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                            <div class="lg:col-span-3">
+                                <label for="filter-station" class="block typo-label text-wireText mb-1.5">Estación de Peaje</label>
+                                <select id="filter-station" class="wf-input w-full">
+                                    <option value="Todas">Todas las estaciones</option>
+                                    <option value="Estación Patá">Estación Patá</option>
+                                    <option value="Estación Flandes">Estación Flandes</option>
+                                </select>
+                            </div>
+
+                            <div class="lg:col-span-3">
+                                <label for="filter-category" class="block typo-label text-wireText mb-1.5">Categoría Vehicular</label>
+                                <select id="filter-category" class="wf-input w-full">
+                                    <option value="Todas">Todas las categorías</option>
+                                    <option value="Cat I">Cat I (Automóviles)</option>
+                                    <option value="Cat II">Cat II (Buses / Microbuses)</option>
+                                    <option value="Cat V">Cat V (Camión 3-4 ejes)</option>
+                                    <option value="Cat VI">Cat VI (Tractocamión 5 ejes)</option>
+                                    <option value="Cat VII">Cat VII (Tractocamión 6 ejes)</option>
+                                </select>
+                            </div>
+
+                            <div class="lg:col-span-3">
+                                <label for="filter-plate" class="block typo-label text-wireText mb-1.5">Buscar por Placa</label>
+                                <input id="filter-plate" type="text" placeholder="Ej: WXZ-412" class="wf-input w-full uppercase">
+                            </div>
+
+                            <div class="lg:col-span-3 flex gap-2">
+                                <button type="button" onclick="applyAuditFilters()" class="wf-btn-primary flex-1">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                    <span>Buscar</span>
+                                </button>
+                                <button type="button" onclick="resetAuditFilters()" class="wf-btn-secondary" title="Limpiar filtros">
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wf-card overflow-hidden">
+                        <div class="px-5 py-3 border-b border-wireBorder flex items-center justify-between bg-wireSurface">
+                            <h2 class="typo-h2">Listado de Transacciones Registradas</h2>
+                            <span id="audit-count-label" class="typo-label text-wireMuted">Mostrando 8 registros</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-wireBorder bg-wireBg typo-label text-wireMuted">
+                                        <th class="py-2.5 px-4 font-medium">ID Transacción</th>
+                                        <th class="py-2.5 px-4 font-medium">Fecha y Hora</th>
+                                        <th class="py-2.5 px-4 font-medium">Estación / Carril</th>
+                                        <th class="py-2.5 px-4 font-medium">Placa Detectada</th>
+                                        <th class="py-2.5 px-4 font-medium">Cat. Sensor</th>
+                                        <th class="py-2.5 px-4 font-medium">Cat. Auditada</th>
+                                        <th class="py-2.5 px-4 font-medium">Estado</th>
+                                        <th class="py-2.5 px-4 font-medium text-right">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-table-body" class="typo-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- PANTALLA 4: DETALLE DE REGISTRO Y VALIDACIÓN              -->
+                <!-- ========================================================= -->
+                <section id="screen-4" class="hidden space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <button type="button" onclick="navigateTo(3)" class="wf-btn-secondary !h-[34px] mb-3">
+                                <span>← Volver al listado</span>
+                            </button>
+                            <h1 id="detail-title" class="typo-h1">Detalle de Transacción #TX-8941</h1>
+                        </div>
+                        <div id="detail-status-badge" class="inline-flex items-center px-3 py-1.5 rounded-[6px] border border-wireBorder bg-wireSurface typo-label font-medium">
+                            Estado: Pendiente
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="wf-card p-5 lg:col-span-6 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <h2 class="typo-h2">Captura Óptica y Perfil de Ejes</h2>
+                                    <span class="typo-label text-wireMuted">Cámara LPR-01</span>
+                                </div>
+
+                                <div class="wf-camera-box p-4 relative min-h-[260px] flex flex-col justify-between">
+                                    <div class="flex items-center justify-between typo-label text-wireMuted font-mono bg-white/90 px-2.5 py-1 rounded-[4px] border border-wireBorder">
+                                        <span id="cam-watermark-time">2026-11-29 08:42:19</span>
+                                        <span id="cam-watermark-lane">PATÁ - CARRIL 01</span>
+                                    </div>
+
+                                    <div class="my-4 flex flex-col items-center justify-center">
+                                        <svg width="260" height="105" viewBox="0 0 260 105" fill="none" stroke="#1F2937" stroke-width="1.5" class="max-w-full">
+                                            <line x1="10" y1="88" x2="250" y2="88" stroke="#6B7280" stroke-dasharray="4 3"></line>
+                                            <rect x="25" y="34" width="48" height="38" rx="3" fill="#FFFFFF"></rect>
+                                            <rect x="30" y="40" width="22" height="16" rx="1" fill="#F5F6F8"></rect>
+                                            <rect x="78" y="22" width="152" height="50" rx="3" fill="#FFFFFF"></rect>
+                                            <line x1="115" y1="22" x2="115" y2="72" stroke="#D1D5DB"></line>
+                                            <line x1="155" y1="22" x2="155" y2="72" stroke="#D1D5DB"></line>
+                                            <line x1="195" y1="22" x2="195" y2="72" stroke="#D1D5DB"></line>
+                                            <circle cx="44" cy="78" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></circle>
+                                            <circle cx="88" cy="78" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></circle>
+                                            <circle cx="110" cy="78" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></circle>
+                                            <circle cx="185" cy="78" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></circle>
+                                            <circle cx="207" cy="78" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"></circle>
+                                            <text x="130" y="14" text-anchor="middle" font-size="10" fill="#6B7280" stroke="none" font-family="Inter">PERFIL DE EJES DETECTADO POR SENSOR ÓPTICO</text>
+                                        </svg>
+                                        
+                                        <div class="mt-2 px-4 py-1 bg-white border-2 border-wireText rounded-[4px] font-semibold tracking-widest text-[15px]" id="cam-plate-box">
+                                            WXZ-412
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-3 gap-2 typo-label bg-white/90 p-2 rounded-[4px] border border-wireBorder text-center">
+                                        <div>
+                                            <span class="text-wireMuted block">Lazo Inductivo</span>
+                                            <span class="font-medium text-wireText" id="cam-axles">6 Ejes</span>
+                                        </div>
+                                        <div class="border-x border-wireBorder">
+                                            <span class="text-wireMuted block">Antena RFID</span>
+                                            <span class="font-medium text-wireText" id="cam-rfid">TAG-904821</span>
+                                        </div>
+                                        <div>
+                                            <span class="text-wireMuted block">Confianza OCR</span>
+                                            <span class="font-medium text-wireAccent">96.4%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p class="typo-label text-wireMuted mt-3">
+                                Nota técnica: La imagen corresponde a la representación esquemática del perfil vehicular capturado al cruzar la barrera óptica del carril.
+                            </p>
+                        </div>
+
+                        <div class="wf-card p-5 lg:col-span-6 flex flex-col justify-between">
+                            <div>
+                                <h2 class="typo-h2 pb-3 border-b border-wireBorder">Ficha Técnica y Reclasificación</h2>
+
+                                <div class="grid grid-cols-2 gap-4 py-4 border-b border-wireBorder typo-body">
+                                    <div>
+                                        <span class="typo-label text-wireMuted block">Estación</span>
+                                        <span class="font-medium" id="det-station">Estación Patá</span>
+                                    </div>
+                                    <div>
+                                        <span class="typo-label text-wireMuted block">Carril Asignado</span>
+                                        <span class="font-medium" id="det-lane">Carril 01 Norte</span>
+                                    </div>
+                                    <div>
+                                        <span class="typo-label text-wireMuted block">Fecha y Hora de Paso</span>
+                                        <span class="font-medium" id="det-datetime">29/11/2026 08:42:19</span>
+                                    </div>
+                                    <div>
+                                        <span class="typo-label text-wireMuted block">Placa Leída (OCR)</span>
+                                        <span class="font-medium" id="det-plate">WXZ-412</span>
+                                    </div>
+                                    <div class="col-span-2 p-3 rounded-[6px] bg-wireBg border border-wireBorder flex items-center justify-between">
+                                        <div>
+                                            <span class="typo-label text-wireMuted block">Categoría asignada por lazo / ejes</span>
+                                            <span class="font-semibold text-wireText" id="det-sensor-cat">Cat VI</span>
+                                        </div>
+                                        <div class="text-right">
+                                            <span class="typo-label text-wireMuted block">Categoría marcada en caseta</span>
+                                            <span class="font-medium text-wireAccent" id="det-cashier-cat">Cat V</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form id="validation-form" class="space-y-4 pt-4" onsubmit="saveTransactionValidation(event)">
+                                    <div>
+                                        <label for="det-reclassify" class="block typo-label text-wireText font-medium mb-1.5">
+                                            Reclasificar Categoría (Validación Auditor)
+                                        </label>
+                                        <select id="det-reclassify" class="wf-input w-full">
+                                            <option value="Cat I">Categoría I - Automóviles, camperos y camionetas</option>
+                                            <option value="Cat II">Categoría II - Buses, busetas y microbuses</option>
+                                            <option value="Cat III">Categoría III - Camiones pequeños de 2 ejes</option>
+                                            <option value="Cat IV">Categoría IV - Camiones grandes de 2 ejes</option>
+                                            <option value="Cat V">Categoría V - Camiones de 3 y 4 ejes</option>
+                                            <option value="Cat VI">Categoría VI - Tractocamiones de 5 ejes</option>
+                                            <option value="Cat VII">Categoría VII - Tractocamiones de 6 ejes o más</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label for="det-notes" class="block typo-label text-wireText font-medium mb-1.5">
+                                            Observación operativa breve
+                                        </label>
+                                        <input id="det-notes" type="text" class="wf-input w-full" placeholder="Ej: Se confirma configuración de ejes mediante perfil óptico.">
+                                    </div>
+
+                                    <div class="pt-3 flex items-center justify-end gap-3">
+                                        <button type="button" onclick="navigateTo(3)" class="wf-btn-secondary">
+                                            Cancelar
+                                        </button>
+                                        <button type="submit" class="wf-btn-primary">
+                                            Guardar validación
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- PANTALLA 5: MÓDULO DE REPORTES Y EXPORTACIÓN              -->
+                <!-- ========================================================= -->
+                <section id="screen-5" class="hidden space-y-6">
+                    <div>
+                        <h1 class="typo-h1">Generación de Reportes Operativos</h1>
+                        <p class="typo-label text-wireMuted mt-1">Configuración y exportación de consolidados de tráfico, auditoría y novedades</p>
+                    </div>
+
+                    <div class="wf-card p-5">
+                        <h2 class="typo-h2 pb-3 border-b border-wireBorder">Parámetros del Informe</h2>
+                        
+                        <form id="report-form" class="mt-4 space-y-5" onsubmit="generateReportPreview(event)">
+                            <div>
+                                <span class="block typo-label font-medium text-wireText mb-2.5">Seleccione las secciones a incluir en el informe:</span>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <label class="flex items-center gap-2.5 p-3 rounded-[6px] border border-wireBorder bg-wireBg cursor-pointer">
+                                        <input type="checkbox" id="chk-traffic" checked class="w-4 h-4 accent-[#2563EB]">
+                                        <span class="typo-body">Resumen de tráfico por turno</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-3 rounded-[6px] border border-wireBorder bg-wireBg cursor-pointer">
+                                        <input type="checkbox" id="chk-discrepancies" checked class="w-4 h-4 accent-[#2563EB]">
+                                        <span class="typo-body">Discrepancias de categoría vehicular</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 p-3 rounded-[6px] border border-wireBorder bg-wireBg cursor-pointer">
+                                        <input type="checkbox" id="chk-hardware" class="w-4 h-4 accent-[#2563EB]">
+                                        <span class="typo-body">Novedades de hardware y sensores</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div>
+                                    <label for="rep-date-start" class="block typo-label text-wireText mb-1.5">Fecha Inicio</label>
+                                    <input id="rep-date-start" type="date" value="2026-11-29" class="wf-input w-full" required>
+                                </div>
+                                <div>
+                                    <label for="rep-date-end" class="block typo-label text-wireText mb-1.5">Fecha Fin</label>
+                                    <input id="rep-date-end" type="date" value="2026-11-29" class="wf-input w-full" required>
+                                </div>
+                                <div>
+                                    <label for="rep-station" class="block typo-label text-wireText mb-1.5">Estación</label>
+                                    <select id="rep-station" class="wf-input w-full">
+                                        <option value="Todas las estaciones">Todas las estaciones</option>
+                                        <option value="Estación Patá">Estación Patá</option>
+                                        <option value="Estación Flandes">Estación Flandes</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="pt-2 flex justify-end">
+                                <button type="submit" class="wf-btn-primary">
+                                    Generar informe
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="report-preview-card" class="wf-card p-5 hidden">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-wireBorder">
+                            <div>
+                                <h2 class="typo-h2">Vista Previa del Informe Consolidado</h2>
+                                <p id="report-preview-meta" class="typo-label text-wireMuted mt-0.5">Periodo: 2026-11-29 al 2026-11-29 | Estación: Todas las estaciones</p>
+                            </div>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="downloadRealCSV()" class="wf-btn-secondary">
+                                    Descargar CSV
+                                </button>
+                                <button type="button" onclick="window.print()" class="wf-btn-primary !min-w-[130px]">
+                                    Imprimir / PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto mt-4">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-wireBorder bg-wireBg typo-label text-wireMuted">
+                                        <th class="py-2.5 px-4 font-medium">Módulo / Indicador Evaluado</th>
+                                        <th class="py-2.5 px-4 font-medium">Estación</th>
+                                        <th class="py-2.5 px-4 font-medium">Total Registros</th>
+                                        <th class="py-2.5 px-4 font-medium">Discrepancias</th>
+                                        <th class="py-2.5 px-4 font-medium text-right">Estado Auditoría</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="report-preview-tbody" class="typo-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- PANTALLA 6: VIDEO DEMOSTRACIÓN DEL PROYECTO               -->
+                <!-- ========================================================= -->
+                <section id="screen-6" class="hidden space-y-6">
+                    <div>
+                        <h1 class="typo-h1">Demostración del Desarrollo - Proyecto SIS-VIAL</h1>
+                        <p class="typo-label text-wireMuted mt-1">Explicación técnica de la arquitectura, codificación HTML5/CSS3/JS y despliegue del sistema</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Contenedor del Video (8 columnas) -->
+                        <div class="wf-card p-5 lg:col-span-8">
+                            <h2 class="typo-h2 pb-3 border-b border-wireBorder mb-4">Video Explicativo y Recorrido Funcional</h2>
+                            
+                            <!-- REEMPLAZA 'TU_ID_DE_VIDEO' POR EL ID REAL DE YOUTUBE CUANDO LO SUBAS -->
+                            <div class="aspect-video w-full rounded-[6px] overflow-hidden border border-wireBorder bg-black">
+                                <iframe 
+                                    class="w-full h-full"
+                                    src="https://www.youtube.com/embed/TU_ID_DE_VIDEO" 
+                                    title="Demostración Sistema Web SIS-VIAL" 
+                                    frameborder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowfullscreen>
+                                </iframe>
+                            </div>
+
+                            <p class="typo-label text-wireMuted mt-3">
+                                Nota: Si el reproductor no carga directamente en red local, puede abrir el video en YouTube desde el enlace entregado en la plataforma académica.
+                            </p>
+                        </div>
+
+                        <!-- Ficha Técnica del Desarrollo (4 columnas) -->
+                        <div class="wf-card p-5 lg:col-span-4 space-y-4">
+                            <h2 class="typo-h2 pb-3 border-b border-wireBorder">Ficha Técnica de Implementación</h2>
+                            
+                            <div>
+                                <span class="typo-label text-wireMuted block">Tecnologías Utilizadas</span>
+                                <span class="font-medium text-wireText">HTML5, CSS3 (Tailwind CSS), JavaScript ES6</span>
+                            </div>
+
+                            <div>
+                                <span class="typo-label text-wireMuted block">Alojamiento Web (Hosting)</span>
+                                <span class="font-medium text-wireText">GitHub Pages (Despliegue Estático)</span>
+                            </div>
+
+                            <div>
+                                <span class="typo-label text-wireMuted block">Alcance Funcional</span>
+                                <ul class="list-disc list-inside typo-label text-wireMuted mt-1 space-y-1">
+                                    <li>Autenticación de usuario operativo</li>
+                                    <li>Monitoreo de carriles Patá y Flandes</li>
+                                    <li>Filtrado dinámico por placa, estación y categoría</li>
+                                    <li>Reclasificación de ejes y validación manual</li>
+                                    <li>Exportación de reportes operativos en CSV</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: RECUPERACIÓN DE CONTRASEÑA                                     -->
+    <!-- ===================================================================== -->
+    <div id="forgot-modal" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center p-4 z-50">
+        <div class="wf-card w-full max-w-[380px] p-6">
+            <h2 class="typo-h2">Recuperación de Acceso</h2>
+            <p class="typo-body text-wireMuted mt-2">
+                Contacte al administrador de soporte técnico en el Centro de Control Operativo (CCO).
+            </p>
+            <div class="mt-5 flex justify-end">
+                <button type="button" onclick="toggleForgotModal(false)" class="wf-btn-primary !min-w-[100px]">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- NOTIFICACIÓN TOAST BREVE                                              -->
+    <!-- ===================================================================== -->
+    <div id="toast-box" class="hidden fixed top-20 right-6 z-50 bg-wireText text-white px-4 py-3 rounded-[6px] border border-wireBorder text-[13px] max-w-sm">
+        <span id="toast-message">Acción completada</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE NAVEGACIÓN E INTERACTIVIDAD DEL SISTEMA                     -->
+    <!-- ===================================================================== -->
+    <script>
+        let currentScreen = 1;
+        let selectedTransactionId = 'TX-8941';
+
+        const transactionsData = [
+            {
+                id: 'TX-8941',
+                datetime: '29/11/2026 08:42:19',
+                station: 'Estación Patá',
+                lane: 'Carril 01 Norte',
+                plate: 'WXZ-412',
+                sensorCat: 'Cat VI',
+                auditedCat: 'Cat V',
+                status: 'Pendiente',
+                axles: '5 Ejes',
+                rfid: 'TAG-904821',
+                notes: ''
+            },
+            {
+                id: 'TX-8940',
+                datetime: '29/11/2026 08:39:05',
+                station: 'Estación Flandes',
+                lane: 'Carril 03 Norte',
+                plate: 'KLM-809',
+                sensorCat: 'Cat I',
+                auditedCat: 'Cat I',
+                status: 'Validado',
+                axles: '2 Ejes',
+                rfid: 'TAG-441209',
+                notes: 'Paso normal verificado.'
+            },
+            {
+                id: 'TX-8939',
+                datetime: '29/11/2026 08:31:44',
+                station: 'Estación Patá',
+                lane: 'Carril 02 Sur',
+                plate: 'TRK-553',
+                sensorCat: 'Cat VII',
+                auditedCat: 'Cat VI',
+                status: 'Pendiente',
+                axles: '6 Ejes',
+                rfid: 'TAG-778310',
+                notes: ''
+            },
+            {
+                id: 'TX-8938',
+                datetime: '29/11/2026 08:25:12',
+                station: 'Estación Flandes',
+                lane: 'Carril 04 Sur',
+                plate: 'BGT-194',
+                sensorCat: 'Cat II',
+                auditedCat: 'Cat II',
+                status: 'Validado',
+                axles: '2 Ejes (Bus)',
+                rfid: 'TAG-330198',
+                notes: 'Transporte intermunicipal.'
+            },
+            {
+                id: 'TX-8937',
+                datetime: '29/11/2026 08:18:50',
+                station: 'Estación Patá',
+                lane: 'Carril 01 Norte',
+                plate: 'JHY-730',
+                sensorCat: 'Cat V',
+                auditedCat: 'Cat V',
+                status: 'Validado',
+                axles: '3 Ejes',
+                rfid: 'TAG-612045',
+                notes: 'Sin novedad.'
+            },
+            {
+                id: 'TX-8936',
+                datetime: '29/11/2026 08:11:03',
+                station: 'Estación Flandes',
+                lane: 'Carril 03 Norte',
+                plate: 'MNP-921',
+                sensorCat: 'Cat VI',
+                auditedCat: 'Cat V',
+                status: 'Pendiente',
+                axles: '5 Ejes',
+                rfid: 'SIN TAG',
+                notes: ''
+            },
+            {
+                id: 'TX-8935',
+                datetime: '29/11/2026 08:04:38',
+                station: 'Estación Patá',
+                lane: 'Carril 02 Sur',
+                plate: 'DFR-268',
+                sensorCat: 'Cat I',
+                auditedCat: 'Cat I',
+                status: 'Validado',
+                axles: '2 Ejes',
+                rfid: 'TAG-119843',
+                notes: 'Automóvil particular.'
+            },
+            {
+                id: 'TX-8934',
+                datetime: '29/11/2026 07:56:21',
+                station: 'Estación Flandes',
+                lane: 'Carril 04 Sur',
+                plate: 'VBN-640',
+                sensorCat: 'Cat VII',
+                auditedCat: 'Cat VII',
+                status: 'Validado',
+                axles: '6 Ejes',
+                rfid: 'TAG-885412',
+                notes: 'Carga pesada validada.'
+            }
+        ];
+
+        function navigateTo(screenNumber) {
+            currentScreen = screenNumber;
+
+            document.getElementById('screen-1').classList.add('hidden');
+            document.getElementById('app-shell').classList.add('hidden');
+            ['screen-2', 'screen-3', 'screen-4', 'screen-5', 'screen-6'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            if (screenNumber === 1) {
+                document.getElementById('screen-1').classList.remove('hidden');
+            } else {
+                document.getElementById('app-shell').classList.remove('hidden');
+                document.getElementById(`screen-${screenNumber}`).classList.remove('hidden');
+                updateSidebarActiveState(screenNumber);
+            }
+
+            if (screenNumber === 2) {
+                updatePendingKPI();
+            }
+
+            if (screenNumber === 3) {
+                applyAuditFilters();
+            }
+
+            if (screenNumber === 4) {
+                loadTransactionDetail(selectedTransactionId);
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function updatePendingKPI() {
+            const pendingCount = transactionsData.filter(t => t.status === 'Pendiente').length;
+            const kpiEl = document.getElementById('kpi-discrepancies');
+            if (kpiEl) {
+                kpiEl.innerHTML = `${pendingCount} <span class="typo-label font-normal text-wireMuted">registros</span>`;
+            }
+        }
+
+        function updateSidebarActiveState(screenNumber) {
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-wireAccent', 'border-wireAccent', 'font-medium');
+                btn.classList.add('text-wireText', 'border-transparent');
+            });
+
+            let activeId = `nav-${screenNumber}`;
+            if (screenNumber === 4) activeId = 'nav-3';
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-wireText', 'border-transparent');
+                activeBtn.classList.add('bg-blue-50', 'text-wireAccent', 'border-wireAccent', 'font-medium');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            navigateTo(2);
+            showToast('Sesión iniciada correctamente como Auditor Turno 1.');
+        }
+
+        function toggleForgotModal(show) {
+            const modal = document.getElementById('forgot-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('hidden');
+            sidebar.classList.toggle('fixed');
+            sidebar.classList.toggle('inset-y-0');
+            sidebar.classList.toggle('left-0');
+            sidebar.classList.toggle('top-[64px]');
+            sidebar.classList.toggle('z-30');
+        }
+
+        function applyAuditFilters() {
+            const stationVal = document.getElementById('filter-station').value;
+            const categoryVal = document.getElementById('filter-category').value;
+            const plateVal = document.getElementById('filter-plate').value.trim().toUpperCase();
+
+            const filtered = transactionsData.filter(item => {
+                const matchStation = (stationVal === 'Todas') || (item.station === stationVal);
+                const matchCategory = (categoryVal === 'Todas') || (item.sensorCat === categoryVal) || (item.auditedCat === categoryVal);
+                const matchPlate = (plateVal === '') || item.plate.toUpperCase().includes(plateVal);
+                return matchStation && matchCategory && matchPlate;
+            });
+
+            renderAuditTable(filtered);
+        }
+
+        function resetAuditFilters() {
+            document.getElementById('filter-station').value = 'Todas';
+            document.getElementById('filter-category').value = 'Todas';
+            document.getElementById('filter-plate').value = '';
+            applyAuditFilters();
+        }
+
+        function renderAuditTable(rows) {
+            const tbody = document.getElementById('audit-table-body');
+            const countLabel = document.getElementById('audit-count-label');
+            countLabel.textContent = `Mostrando ${rows.length} registro${rows.length === 1 ? '' : 's'}`;
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `
+                    <tr class="wf-table-row">
+                        <td colspan="8" class="px-4 py-6 text-center text-wireMuted">
+                            No se encontraron transacciones con los criterios seleccionados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(tx => {
+                const isPending = tx.status === 'Pendiente';
+                const statusBadge = isPending
+                    ? `<span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireAccent bg-blue-50 typo-label text-wireAccent font-medium">Pendiente</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireBorder bg-wireBg typo-label text-wireText">Validado</span>`;
+
+                return `
+                    <tr class="wf-table-row hover:bg-wireBg/60">
+                        <td class="px-4 font-medium text-wireText">#${tx.id}</td>
+                        <td class="px-4 text-wireMuted">${tx.datetime}</td>
+                        <td class="px-4">${tx.station} <span class="typo-label text-wireMuted block sm:inline">(${tx.lane})</span></td>
+                        <td class="px-4 font-medium">${tx.plate}</td>
+                        <td class="px-4">${tx.sensorCat}</td>
+                        <td class="px-4">${tx.auditedCat}</td>
+                        <td class="px-4">${statusBadge}</td>
+                        <td class="px-4 text-right">
+                            <button type="button" onclick="openTransactionDetail('${tx.id}')" class="wf-btn-secondary !h-[30px] !px-3 !text-[12px] hover:border-wireAccent hover:text-wireAccent">
+                                Ver detalle
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openTransactionDetail(txId) {
+            selectedTransactionId = txId;
+            loadTransactionDetail(txId);
+            navigateTo(4);
+        }
+
+        function loadTransactionDetail(txId) {
+            const tx = transactionsData.find(item => item.id === txId) || transactionsData[0];
+            selectedTransactionId = tx.id;
+
+            document.getElementById('detail-title').textContent = `Detalle de Transacción #${tx.id}`;
+            document.getElementById('detail-status-badge').textContent = `Estado: ${tx.status}`;
+            document.getElementById('cam-watermark-time').textContent = tx.datetime;
+            document.getElementById('cam-watermark-lane').textContent = `${tx.station.toUpperCase()} - ${tx.lane.toUpperCase()}`;
+            document.getElementById('cam-plate-box').textContent = tx.plate;
+            document.getElementById('cam-axles').textContent = tx.axles;
+            document.getElementById('cam-rfid').textContent = tx.rfid;
+
+            document.getElementById('det-station').textContent = tx.station;
+            document.getElementById('det-lane').textContent = tx.lane;
+            document.getElementById('det-datetime').textContent = tx.datetime;
+            document.getElementById('det-plate').textContent = tx.plate;
+            document.getElementById('det-sensor-cat').textContent = tx.sensorCat;
+            document.getElementById('det-cashier-cat').textContent = tx.auditedCat;
+
+            document.getElementById('det-reclassify').value = tx.sensorCat;
+            document.getElementById('det-notes').value = tx.notes || '';
+        }
+
+        function saveTransactionValidation(event) {
+            event.preventDefault();
+            const newCategory = document.getElementById('det-reclassify').value;
+            const notesVal = document.getElementById('det-notes').value;
+
+            const txIndex = transactionsData.findIndex(item => item.id === selectedTransactionId);
+            if (txIndex !== -1) {
+                transactionsData[txIndex].auditedCat = newCategory;
+                transactionsData[txIndex].status = 'Validado';
+                transactionsData[txIndex].notes = notesVal;
+            }
+
+            showToast('Validación guardada correctamente.');
+            navigateTo(3);
+        }
+
+        function generateReportPreview(event) {
+            event.preventDefault();
+            const start = document.getElementById('rep-date-start').value;
+            const end = document.getElementById('rep-date-end').value;
+            const station = document.getElementById('rep-station').value;
+
+            const incTraffic = document.getElementById('chk-traffic').checked;
+            const incDisc = document.getElementById('chk-discrepancies').checked;
+            const incHw = document.getElementById('chk-hardware').checked;
+
+            if (!incTraffic && !incDisc && !incHw) {
+                showToast('Seleccione al menos una sección para generar el informe.');
+                return;
+            }
+
+            document.getElementById('report-preview-meta').textContent = `Periodo: ${start} al ${end} | Estación: ${station}`;
+
+            const rows = [];
+            if (incTraffic) {
+                rows.push({
+                    module: 'Resumen de tráfico por turno',
+                    station: station,
+                    total: station === 'Todas las estaciones' ? '1,428 pasos' : '740 pasos',
+                    disc: '0',
+                    status: 'Consolidado'
+                });
+            }
+            if (incDisc) {
+                const pendingCount = transactionsData.filter(t => t.status === 'Pendiente').length;
+                rows.push({
+                    module: 'Discrepancias de categoría vehicular',
+                    station: station,
+                    total: '8 registros',
+                    disc: `${pendingCount} pendientes`,
+                    status: 'En auditoría'
+                });
+            }
+            if (incHw) {
+                rows.push({
+                    module: 'Novedades de hardware y sensores',
+                    station: station,
+                    total: '6 carriles',
+                    disc: '1 alerta LPR',
+                    status: 'Verificado'
+                });
+            }
+
+            const tbody = document.getElementById('report-preview-tbody');
+            tbody.innerHTML = rows.map(r => `
+                <tr class="wf-table-row">
+                    <td class="px-4 font-medium">${r.module}</td>
+                    <td class="px-4 text-wireMuted">${r.station}</td>
+                    <td class="px-4">${r.total}</td>
+                    <td class="px-4">${r.disc}</td>
+                    <td class="px-4 text-right">
+                        <span class="inline-block px-2 py-0.5 rounded-[6px] border border-wireBorder bg-wireBg typo-label">${r.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('report-preview-card').classList.remove('hidden');
+            showToast('Vista previa del informe generada.');
+        }
+
+        // Descarga real de archivo CSV con las transacciones actuales
+        function downloadRealCSV() {
+            const headers = ['ID_Transaccion', 'Fecha_Hora', 'Estacion', 'Carril', 'Placa', 'Cat_Sensor', 'Cat_Auditada', 'Estado', 'Observaciones'];
+            const csvRows = [headers.join(';')];
+
+            transactionsData.forEach(tx => {
+                const row = [
+                    tx.id,
+                    tx.datetime,
+                    tx.station,
+                    tx.lane,
+                    tx.plate,
+                    tx.sensorCat,
+                    tx.auditedCat,
+                    tx.status,
+                    `"${(tx.notes || '').replace(/"/g, '""')}"`
+                ];
+                csvRows.push(row.join(';'));
+            });
+
+            const csvContent = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'SIS-VIAL_Reporte_Auditoria.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Archivo CSV descargado correctamente.');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            toast.classList.remove('hidden');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3200);
+        }
+
+        window.onload = function() {
+            navigateTo(1);
+        };
+    </script>
+</body>
+</html>
